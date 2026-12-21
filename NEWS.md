@@ -1,3 +1,9 @@
+# excheckr (development version)
+
+* `scale_by_control()` stops when two outcomes would be written to the same
+  column, such as `Y_x` and `Y_x_01`, which both become `Y_x_s`. The later one
+  used to overwrite the earlier.
+
 # excheckr 0.1.0
 
 First release.

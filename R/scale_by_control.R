@@ -39,7 +39,7 @@
 #'   carries that marker, so \code{D_belief_01} becomes \code{D_belief_s} rather
 #'   than \code{D_belief_01_s}: the value is no longer on the unit interval once
 #'   divided by an SD, so keeping the marker would be a lie. Pass \code{NULL} if
-#'   your names carry no such marker.
+#'   your names carry no such marker. Duplicate output names raise an error.
 #'
 #' @return The input data frame with the standardized columns appended. Each is
 #'   named for its source with \code{strip_suffix} removed and \code{"_s"} added,
@@ -78,7 +78,17 @@ scale_by_control <- function(data, treatment, control_value = 0,
          "otherwise be silently NA.", call. = FALSE)
   }
 
-  for (v in outcomes) {
+  outcomes <- unique(outcomes)
+  stems <- if (is.null(strip_suffix)) outcomes else sub(paste0(strip_suffix, "$"), "", outcomes)
+  destinations <- paste0(stems, "_s")
+  collision <- anyDuplicated(destinations)
+  if (collision) {
+    stop("Multiple outcomes map to ", destinations[collision],
+         ". Set strip_suffix = NULL or select one outcome.", call. = FALSE)
+  }
+
+  for (i in seq_along(outcomes)) {
+    v <- outcomes[[i]]
     ctrl_sd <- stats::sd(data[[v]][control_rows], na.rm = TRUE)
     if (is.na(ctrl_sd) || ctrl_sd == 0) {
       warning(paste0(
@@ -88,8 +98,7 @@ scale_by_control <- function(data, treatment, control_value = 0,
       ))
       next
     }
-    stem <- if (is.null(strip_suffix)) v else sub(paste0(strip_suffix, "$"), "", v)
-    data[[paste0(stem, "_s")]] <- data[[v]] / ctrl_sd
+    data[[destinations[[i]]]] <- data[[v]] / ctrl_sd
   }
 
   data

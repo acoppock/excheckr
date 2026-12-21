@@ -34,7 +34,7 @@ appended, or \code{NULL} to append to the name unchanged. The default
 carries that marker, so \code{D_belief_01} becomes \code{D_belief_s} rather
 than \code{D_belief_01_s}: the value is no longer on the unit interval once
 divided by an SD, so keeping the marker would be a lie. Pass \code{NULL} if
-your names carry no such marker.}
+your names carry no such marker. Duplicate output names raise an error.}
 }
 \value{
 The input data frame with the standardized columns appended. Each is
