@@ -1,5 +1,10 @@
 # excheckr (development version)
 
+* `check_balance(declaration = )` no longer stops when simple assignment draws an
+  empty arm. The p-value leaves those draws out, with ri2's message saying how
+  many, as `ri2::conduct_ri()` does when an estimate does not exist. It needs
+  ri2 0.5.1, and says so if an older version is installed.
+
 * `scale_by_control()` stops when two outcomes would be written to the same
   column, such as `Y_x` and `Y_x_01`, which both become `Y_x_s`. The later one
   used to overwrite the earlier.
