@@ -165,3 +165,27 @@ test_that("the RI and asymptotic paths compute the same LR statistic", {
 
   expect_equal(ri$F_stat, lr$F_stat * lr$df1, tolerance = 1e-6)
 })
+
+test_that("the RI p-value leaves out draws with an empty arm", {
+  skip_if_not_installed("randomizr")
+  skip_if_not_installed("ri2", "0.5.1")
+
+  x <- c(1, 2, 4, 3, 7)
+  z <- c(0, 1, 0, 1, 1)
+  declaration <- randomizr::declare_ra(N = 5, prob = 0.4, simple = TRUE)
+  draws <- as.matrix(expand.grid(rep(list(0:1), 5)))
+  draws <- draws[!rowSums(draws) %in% c(0, 5), ]
+  prob <- apply(draws, 1, \(d) prod(ifelse(d == 1, 0.4, 0.6)))
+  lr <- function(d) {
+    fit <- suppressWarnings(stats::glm(d ~ x, family = stats::binomial()))
+    fit$null.deviance - fit$deviance
+  }
+  by_hand <- stats::weighted.mean(apply(draws, 1, lr) >= lr(z) - 1e-3, prob)
+
+  dat <- data.frame(Z = z, X = x)
+  expect_message(
+    res <- ri_joint_test(dat, "Z", "X", declaration, sims = 32),
+    "2 of 32 assignments"
+  )
+  expect_equal(res$p_value, by_hand)
+})

@@ -622,8 +622,15 @@ ri_joint_test <- function(data, treatment_name, covariate_cols, declaration, sim
     sum(n_k * log(n_k / sum(n_k)))
   }
 
+  # Simple assignment can leave an arm empty. The statistic compares the arms in the
+  # data, so it does not exist for a draw that fills a different set of them, and ri2
+  # leaves that draw out of the p-value.
+  filled_arms <- function(z) sort(unique(as.character(z)))
+  observed_arms <- filled_arms(data[[treatment_name]])
+
   # Test function: multinomial LR statistic
   test_function <- function(data) {
+    if (!identical(filled_arms(data[[treatment_name]]), observed_arms)) return(NA_real_)
     fit_full <- suppressMessages(
       nnet::multinom(full_formula, data = data, trace = FALSE)
     )
@@ -641,6 +648,13 @@ ri_joint_test <- function(data, treatment_name, covariate_cols, declaration, sim
 
   ri_summary <- summary(ri_out)
   p_value <- ri_summary$upper_p_value[1]
+  if (is.na(p_value)) {
+    stop(
+      "The declaration can draw an assignment with an empty arm. ",
+      "Leaving those draws out of the p-value needs ri2 0.5.1 or later.",
+      call. = FALSE
+    )
+  }
 
   # Compute observed statistic
   obs_stat <- test_function(data)
