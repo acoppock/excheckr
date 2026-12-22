@@ -189,3 +189,17 @@ test_that("the RI p-value leaves out draws with an empty arm", {
   )
   expect_equal(res$p_value, by_hand)
 })
+
+test_that("an empty arm is an error only if ri2 cannot leave the draw out", {
+  skip_if_not_installed("randomizr")
+  skip_if_not_installed("ri2")
+
+  dat <- data.frame(Z = c(0, 1, 0, 1, 1), X = c(1, 2, 4, 3, 7))
+  declaration <- randomizr::declare_ra(N = 5, prob = 0.4, simple = TRUE)
+  joint_test <- function() ri_joint_test(dat, "Z", "X", declaration, sims = 32)
+  if (utils::packageVersion("ri2") >= "0.5.1") {
+    expect_no_error(suppressMessages(joint_test()))
+  } else {
+    expect_error(joint_test(), "needs ri2 0.5.1 or later")
+  }
+})
